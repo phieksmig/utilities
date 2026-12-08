@@ -17,7 +17,7 @@ import {
   getSemanticTokensForReferences,
 } from "../utils/tokenUtils";
 import styles from "./TokenFinder.module.css";
-import { Copy, Inbox } from "lucide-react";
+import { Copy } from "lucide-react";
 
 /**
  * Reverse token lookup page that lets the user search a color value and see
