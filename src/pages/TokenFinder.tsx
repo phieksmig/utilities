@@ -83,6 +83,7 @@ export default function TokenFinder() {
         <SearchField
           placeholder="t.ex. #f2f2f2 eller fff"
           onSubmit={(value) => setHexInput(value)}
+          showButton={false}
         />
       </div>
       {/* Om vi har träffar */}
