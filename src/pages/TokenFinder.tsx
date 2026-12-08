@@ -49,18 +49,6 @@ export default function TokenFinder() {
     [matchedReferenceTokenNames, allTokens],
   );
 
-  // Separate semantic matches that are relevant in light mode.
-  const semanticTokensLight = useMemo(
-    () => semanticTokens.filter((token) => token.lightMatch),
-    [semanticTokens],
-  );
-
-  // Separate semantic matches that are relevant in dark mode.
-  const semanticTokensDark = useMemo(
-    () => semanticTokens.filter((token) => token.darkMatch),
-    [semanticTokens],
-  );
-
   // Check whether the current input is a valid hex color value.
   const isValidHex = useMemo(() => {
     const hexRegex = /^#?([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
@@ -117,49 +105,25 @@ export default function TokenFinder() {
         </div>
       )}
 
-      {semanticTokensLight.length > 0 && (
+      {semanticTokens.length > 0 && (
         <div>
           <Heading enableMargins level={3}>
-            Semantiska tokens som använder den färgen i light theme:
+            Semantiska tokens som använder den färgen:
           </Heading>
 
           <div>
-            {semanticTokensLight.map((token) => (
+            {semanticTokens.map((token) => (
               <div key={token.name} className={styles.tokenContainer}>
                 <Text>{token.name}</Text>
-                <Button
-                  variant="icon"
-                  size="medium"
-                  icon={Copy}
-                  onPress={() => {
-                    navigator.clipboard.writeText(token.name);
-                    toastQueue.add(
-                      {
-                        type: "success",
-                        message:
-                          `${token.name}` + " har kopierats till urklipp",
-                      },
-                      { timeout: 5000 },
-                    );
-                  }}
-                  aria-label={`Kopiera ${token.name}`}
-                />
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {semanticTokensDark.length > 0 && (
-        <div>
-          <Heading enableMargins level={3}>
-            Semantiska tokens som använder den färgen i dark theme:
-          </Heading>
-
-          <div>
-            {semanticTokensDark.map((token) => (
-              <div key={token.name} className={styles.tokenContainer}>
-                <Text>{token.name}</Text>
+                <Text>
+                  (
+                  {token.lightMatch && token.darkMatch
+                    ? "light & dark"
+                    : token.darkMatch
+                      ? "dark"
+                      : "light"}
+                  )
+                </Text>
                 <Button
                   variant="icon"
                   size="medium"

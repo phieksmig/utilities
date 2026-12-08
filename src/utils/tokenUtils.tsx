@@ -69,6 +69,49 @@ function splitLightDarkArguments(value: string): {
   return { lightArg, darkArg };
 }
 
+function getVarFallbacks(value: string, variableName: string): string[] {
+  const fallbacks: string[] = [];
+  const lowerValue = value.toLowerCase();
+  let searchIndex = 0;
+
+  while (true) {
+    const startIndex = lowerValue.indexOf("var(", searchIndex);
+    if (startIndex === -1) break;
+
+    let depth = 1;
+    let commaIndex = -1;
+    let endIndex = -1;
+
+    for (let i = startIndex + 4; i < value.length; i++) {
+      if (value[i] === "(") {
+        depth += 1;
+      } else if (value[i] === ")") {
+        depth -= 1;
+        if (depth === 0) {
+          endIndex = i;
+          break;
+        }
+      } else if (value[i] === "," && depth === 1 && commaIndex === -1) {
+        commaIndex = i;
+      }
+    }
+
+    if (endIndex === -1) break;
+
+    if (
+      commaIndex !== -1 &&
+      value.slice(startIndex + 4, commaIndex).trim().toLowerCase() ===
+        variableName
+    ) {
+      fallbacks.push(value.slice(commaIndex + 1, endIndex));
+    }
+
+    searchIndex = endIndex + 1;
+  }
+
+  return fallbacks;
+}
+
 /**
  * Reads all custom CSS color variables from the loaded stylesheets so they can
  * be searched and matched later.
@@ -174,7 +217,7 @@ export function getReferenceTokenNamesForHex(
 
 /**
  * Matches semantic tokens against reference token names, including light/dark
- * values declared with light-dark(...).
+ * values declared with light-dark(...) or Lightning CSS theme variables.
  */
 export function getSemanticTokensForReferences(
   referenceTokenNames: string[],
@@ -191,19 +234,33 @@ export function getSemanticTokensForReferences(
     .filter(([tokenName]) => !referenceSet.has(tokenName))
     .map(([name, value]) => {
       const parsedLightDark = splitLightDarkArguments(value);
+      const lightThemeFallbacks = getVarFallbacks(
+        value,
+        "--lightningcss-light",
+      );
+      const darkThemeFallbacks = getVarFallbacks(
+        value,
+        "--lightningcss-dark",
+      );
+      const hasLightningCssThemeValues =
+        lightThemeFallbacks.length > 0 || darkThemeFallbacks.length > 0;
       const referencedTokens = extractReferencedTokenNames(value);
 
       const lightReferencedTokens = parsedLightDark
         ? extractReferencedTokenNames(parsedLightDark.lightArg)
-        : [];
+        : hasLightningCssThemeValues
+          ? lightThemeFallbacks.flatMap(extractReferencedTokenNames)
+          : [];
       const darkReferencedTokens = parsedLightDark
         ? extractReferencedTokenNames(parsedLightDark.darkArg)
-        : [];
+        : hasLightningCssThemeValues
+          ? darkThemeFallbacks.flatMap(extractReferencedTokenNames)
+          : [];
 
-      const lightMatch = parsedLightDark
+      const lightMatch = parsedLightDark || hasLightningCssThemeValues
         ? lightReferencedTokens.some((token) => lowerReferenceNames.has(token))
         : referencedTokens.some((token) => lowerReferenceNames.has(token));
-      const darkMatch = parsedLightDark
+      const darkMatch = parsedLightDark || hasLightningCssThemeValues
         ? darkReferencedTokens.some((token) => lowerReferenceNames.has(token))
         : false;
 
