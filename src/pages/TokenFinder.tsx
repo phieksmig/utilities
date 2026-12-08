@@ -1,12 +1,14 @@
 import {
   SearchField,
-  InfoBanner,
+  EmptyStateText,
+  EmptyStateHeading,
   Heading,
   Text,
   Button,
   toastQueue,
   Accordion,
   AccordionItem,
+  EmptyState,
 } from "@midas-ds/components";
 import { useState, useMemo } from "react";
 import {
@@ -15,7 +17,7 @@ import {
   getSemanticTokensForReferences,
 } from "../utils/tokenUtils";
 import styles from "./TokenFinder.module.css";
-import { Copy } from "lucide-react";
+import { Copy, Inbox } from "lucide-react";
 
 /**
  * Reverse token lookup page that lets the user search a color value and see
@@ -149,10 +151,13 @@ export default function TokenFinder() {
 
       {/* Om användaren har skrivit en giltig HEX men vi inte har några träffar */}
       {hexInput && isValidHex && matchedTokens.length === 0 && (
-        <InfoBanner type="info">
-          Det är inga tokens i systemet som använder färgen{" "}
-          <strong>{hexInput}</strong>.
-        </InfoBanner>
+        <EmptyState align="start">
+          <EmptyStateHeading>Inga matchande tokens</EmptyStateHeading>
+          <EmptyStateText>
+            Det är inga tokens i systemet som använder färgen{" "}
+            <strong>{hexInput}</strong>.
+          </EmptyStateText>
+        </EmptyState>
       )}
     </div>
   );
