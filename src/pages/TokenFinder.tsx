@@ -155,7 +155,7 @@ export default function TokenFinder() {
         <EmptyState align="start">
           <EmptyStateHeading>Inga matchande tokens</EmptyStateHeading>
           <EmptyStateText>
-            Det är inga tokens i systemet som använder färgen{" "}
+            Det är inga tokens i Midas som använder färgen{" "}
             <strong>{hexInput}</strong>.
           </EmptyStateText>
         </EmptyState>
